@@ -1,33 +1,32 @@
-"""Funniest One-Line Alarm Clock Review.
-
-Writes one line (1-140 chars) to entry.txt in MAKEFUN_OUTPUT_DIR
-(fallback /output).
-"""
+#!/usr/bin/env python3
+"""A five-star review for an alarm clock with faith in me."""
 
 import os
 
-LINE = "Five stars: screams like a fire alarm, forgives like a snooze button, and still believes tomorrow I'll be a morning person."
+LINE = (
+    "Five stars: screams like a fire alarm, forgives like a snooze button, "
+    "and still believes tomorrow I'll be a morning person."
+)
+CHAR_LIMIT = 140
 
 
-def validate(line):
-    if not line.strip():
-        raise ValueError("entry is empty or only whitespace")
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
-    if not 1 <= len(line) <= 140:
-        raise ValueError("entry must be 1-140 characters, got %d" % len(line))
-    line.encode("utf-8")
-    return line
+def validate_review(text):
+    """A review worth five stars still has to fit on one line."""
+    if not text.strip():
+        raise SystemExit("review must not be blank")
+    if "\n" in text or "\r" in text:
+        raise SystemExit("review must be one line")
+    if len(text) > CHAR_LIMIT:
+        raise SystemExit(f"review is {len(text)} chars; limit {CHAR_LIMIT}")
 
 
-def main():
-    line = validate(LINE.strip())
-    assert 1 <= len(line) <= 140
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+def publish():
+    validate_review(LINE)
+    out_dir = os.getenv("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(line.rstrip() + "\n")
+        f.write(LINE + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    publish()
